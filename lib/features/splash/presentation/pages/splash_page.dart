@@ -1,6 +1,9 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -34,8 +37,8 @@ class _SplashPageState extends State<SplashPage>
 
     _ctrl.forward();
 
-    Future.delayed(const Duration(milliseconds: 2800), () {
-      if (mounted) Navigator.of(context).pushReplacementNamed('/login');
+    Future.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted) context.read<AuthCubit>().checkAuthStatus();
     });
   }
 
@@ -47,7 +50,15 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthCubit, AuthState>(
+      listener: (context, state) {
+        if (state is AuthAuthenticated) {
+          Navigator.of(context).pushReplacementNamed('/');
+        } else if (state is AuthUnauthenticated || state is AuthError) {
+          Navigator.of(context).pushReplacementNamed('/login');
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.dark,
       body: Container(
         width: double.infinity,
@@ -165,7 +176,8 @@ class _SplashPageState extends State<SplashPage>
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 

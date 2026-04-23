@@ -1,14 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/product.dart';
-import '../../mock/product_mock.dart';
+import '../../domain/repositories/product_repository.dart';
 import 'product_event.dart';
 import 'product_state.dart';
 
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
-  final List<Product> _products = [];
-  int _nextId = 4;
+  final ProductRepository _repository;
 
-  ProductBloc() : super(const ProductInitial()) {
+  ProductBloc(this._repository) : super(const ProductInitial()) {
     on<LoadProducts>(_onLoadProducts);
     on<AddProduct>(_onAddProduct);
     on<UpdateProduct>(_onUpdateProduct);
@@ -21,10 +20,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ) async {
     emit(const ProductLoading());
     try {
-      _products
-        ..clear()
-        ..addAll(ProductMock.products);
-      emit(ProductLoaded(List.unmodifiable(_products)));
+      final products = await _repository.getProducts();
+      emit(ProductLoaded(List.unmodifiable(products)));
     } catch (e) {
       emit(ProductError(e.toString()));
     }
@@ -34,9 +31,19 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     AddProduct event,
     Emitter<ProductState> emit,
   ) async {
+    emit(const ProductLoading());
     try {
-      _products.add(Product(id: _nextId++, name: event.name, price: event.price));
-      emit(ProductLoaded(List.unmodifiable(_products)));
+      await _repository.addProduct(Product(
+        id: 0,
+        name: event.name,
+        price: event.price,
+        stock: event.stock,
+        categoryId: event.categoryId,
+        sku: event.sku,
+        description: event.description,
+      ));
+      final products = await _repository.getProducts();
+      emit(ProductLoaded(List.unmodifiable(products)));
     } catch (e) {
       emit(ProductError(e.toString()));
     }
@@ -46,10 +53,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     UpdateProduct event,
     Emitter<ProductState> emit,
   ) async {
+    emit(const ProductLoading());
     try {
-      final index = _products.indexWhere((p) => p.id == event.product.id);
-      if (index != -1) _products[index] = event.product;
-      emit(ProductLoaded(List.unmodifiable(_products)));
+      await _repository.updateProduct(event.product);
+      final products = await _repository.getProducts();
+      emit(ProductLoaded(List.unmodifiable(products)));
     } catch (e) {
       emit(ProductError(e.toString()));
     }
@@ -59,9 +67,11 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     DeleteProduct event,
     Emitter<ProductState> emit,
   ) async {
+    emit(const ProductLoading());
     try {
-      _products.removeWhere((p) => p.id == event.id);
-      emit(ProductLoaded(List.unmodifiable(_products)));
+      await _repository.deleteProduct(event.id);
+      final products = await _repository.getProducts();
+      emit(ProductLoaded(List.unmodifiable(products)));
     } catch (e) {
       emit(ProductError(e.toString()));
     }

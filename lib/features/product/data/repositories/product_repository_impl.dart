@@ -1,28 +1,28 @@
 import '../../domain/entities/product.dart';
 import '../../domain/repositories/product_repository.dart';
-import '../datasources/product_local_datasource.dart';
+import '../datasources/product_remote_datasource.dart';
+import '../models/product_model.dart';
 
-// Placeholder: swap localDataSource for remoteDataSource when API is ready.
 class ProductRepositoryImpl implements ProductRepository {
-  final ProductLocalDataSource localDataSource;
+  final ProductRemoteDataSource _remoteDataSource;
 
-  ProductRepositoryImpl(this.localDataSource);
-
-  @override
-  Future<List<Product>> getProducts() => localDataSource.getProducts();
+  ProductRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<void> addProduct(Product product) async {
-    // TODO: call remote API
-  }
+  Future<List<Product>> getProducts({String? search, int? categoryId}) =>
+      _remoteDataSource.getProducts(search: search, categoryId: categoryId);
 
   @override
-  Future<void> updateProduct(Product product) async {
-    // TODO: call remote API
-  }
+  Future<List<Product>> getPricelist() => _remoteDataSource.getPricelist();
 
   @override
-  Future<void> deleteProduct(int id) async {
-    // TODO: call remote API
-  }
+  Future<Product> addProduct(Product product) =>
+      _remoteDataSource.addProduct(ProductModel.fromEntity(product));
+
+  @override
+  Future<Product> updateProduct(Product product) =>
+      _remoteDataSource.updateProduct(ProductModel.fromEntity(product));
+
+  @override
+  Future<void> deleteProduct(int id) => _remoteDataSource.deleteProduct(id);
 }

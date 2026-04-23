@@ -15,11 +15,22 @@ class LoadProducts extends ProductEvent {
 class AddProduct extends ProductEvent {
   final String name;
   final double price;
+  final int stock;
+  final int? categoryId;
+  final String? sku;
+  final String? description;
 
-  const AddProduct({required this.name, required this.price});
+  const AddProduct({
+    required this.name,
+    required this.price,
+    this.stock = 0,
+    this.categoryId,
+    this.sku,
+    this.description,
+  });
 
   @override
-  List<Object?> get props => [name, price];
+  List<Object?> get props => [name, price, stock, categoryId, sku, description];
 }
 
 class UpdateProduct extends ProductEvent {
